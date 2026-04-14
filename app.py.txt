@@ -1,0 +1,59 @@
+import streamlit as st
+
+# إعدادات الصفحة (العنوان والأيقونة)
+st.set_page_config(page_title="نظام صلاح للتسعير", page_icon="📊")
+
+# تصميم الواجهة باللغة العربية
+st.markdown("""
+    <style>
+    .main { text-align: right; }
+    div.stButton > button:first-child {
+        background-color: #28a745;
+        color: white;
+        width: 100%;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+st.title("📊 نظام التسعير الديناميكي - صلاح")
+st.subheader("حساب تكلفة الطباعة والتجليد أونلاين")
+
+# منطقة إدخال البيانات
+with st.container():
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        product_name = st.text_input("اسم المنتج", "كتيب إعلاني")
+        base_price = st.number_input("السعر الأساسي للوحدة", min_value=0.0, value=10.0)
+        
+    with col2:
+        quantity = st.number_input("الكمية المطلوب طباعتها", min_value=1, value=1)
+        binding_type = st.selectbox("نوع التجليد", ["عادي", "تجليد فاخر"])
+
+# منطق الحساب
+def calculate_price(price, qty, binding):
+    # خصم 10% إذا كانت الكمية 10 أو أكثر
+    discount = 0.10 if qty >= 10 else 0
+    # كلفة التجليد الفاخر 5 لكل وحدة (أو ثابتة حسب رغبتك)
+    binding_cost = 5 if binding == "تجليد فاخر" else 0
+    
+    subtotal = price * qty
+    discount_amount = subtotal * discount
+    total = (subtotal - discount_amount) + (binding_cost * qty)
+    
+    return total, discount * 100, binding_cost * qty
+
+# زر الحساب والنتائج
+if st.button("احسب الإجمالي الآن"):
+    total, disc_perc, total_binding = calculate_price(base_price, quantity, binding_type)
+    
+    st.divider()
+    
+    # عرض النتائج في بطاقات (Metrics)
+    c1, c2, c3 = st.columns(3)
+    c1.metric("الخصم الممنوح", f"{disc_perc}%")
+    c2.metric("تكلفة التجليد", f"{total_binding}")
+    c3.metric("الإجمالي النهائي", f"{total:.2f}")
+    
+    st.success(f"تم حساب التكلفة لمنتج: {product_name}")
+    st.balloons() # تأثير احتفالي عند الحساب
